@@ -1,39 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-
-type Theme = "light" | "dark";
-
-const themeChangeEvent = "portfolio-theme-change";
-
-function getThemeSnapshot(): Theme {
-  return window.localStorage.getItem("portfolio-theme") === "dark" ? "dark" : "light";
-}
-
-function getServerThemeSnapshot(): Theme {
-  return "light";
-}
-
-function subscribeToTheme(callback: () => void) {
-  window.addEventListener("storage", callback);
-  window.addEventListener(themeChangeEvent, callback);
-
-  return () => {
-    window.removeEventListener("storage", callback);
-    window.removeEventListener(themeChangeEvent, callback);
-  };
-}
-
-const navigation = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Education", href: "#education" },
-  { label: "Experience", href: "#experience" },
-  { label: "Skill", href: "#skill" },
-  { label: "Projects", href: "#projects" },
-  { label: "Certificate", href: "#certificate" },
-  { label: "Contact", href: "#contact" },
-];
+import Image from "next/image";
+import Link from "next/link";
+import SiteHeader, { usePortfolioTheme } from "./components/SiteHeader";
 
 const skillGroups = [
   { category: "Programming languages", items: ["JavaScript", "TypeScript"] },
@@ -54,6 +23,24 @@ const projects = [
     tags: ["Next.js", "React.js", "Tailwind CSS", "NestJS", "Node.js", "Prisma", "PostgreSQL"],
     color: "mint",
     link: "https://manutics.netlify.app/",
+    image: "/manutics.png",
+    imageFit: "cover",
+    imagePosition: "center top",
+    imageUnoptimized: false,
+  },
+  {
+    number: "02",
+    category: "Personal Project · 2026",
+    title: "Sudoku Game",
+    description:
+      "An interactive Sudoku puzzle game with randomized boards and progressively generated clues. Fill the grid using keyboard or on-screen controls; each puzzle is designed to be solved through step-by-step single-candidate logic.",
+    tags: ["Next.js", "React.js", "TypeScript", "Puzzle Logic"],
+    color: "blue",
+    link: "/sudoku-game",
+    image: "/sudoku-game.png",
+    imageFit: "cover",
+    imagePosition: "center top",
+    imageUnoptimized: true,
   },
 ];
 
@@ -165,74 +152,11 @@ function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
 }
 
 export default function Home() {
-  const theme = useSyncExternalStore(
-    subscribeToTheme,
-    getThemeSnapshot,
-    getServerThemeSnapshot,
-  );
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  function toggleTheme() {
-    const nextTheme = theme === "light" ? "dark" : "light";
-    window.localStorage.setItem("portfolio-theme", nextTheme);
-    window.dispatchEvent(new Event(themeChangeEvent));
-  }
+  const theme = usePortfolioTheme();
 
   return (
     <div className="site-shell" data-theme={theme}>
-      <header className="site-header">
-        <a
-          className="brand"
-          href="#home"
-          aria-label="Fajri Pangestu, kembali ke beranda"
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="brand-mark">f</span>
-          <span className="brand-name">fajri<span>p.</span></span>
-        </a>
-
-        <nav className={`main-nav${menuOpen ? " is-open" : ""}`} aria-label="Navigasi utama">
-          {navigation.map((item) => (
-            <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="header-actions">
-          <button
-            className="theme-toggle"
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Aktifkan mode ${theme === "light" ? "gelap" : "terang"}`}
-            title={`Mode ${theme === "light" ? "gelap" : "terang"}`}
-          >
-            {theme === "light" ? (
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" />
-              </svg>
-            ) : (
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-              </svg>
-            )}
-          </button>
-          <a className="header-cta" href="#contact">
-            Let&apos;s talk <ArrowIcon diagonal />
-          </a>
-          <button
-            className="menu-toggle"
-            type="button"
-            aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <span />
-            <span />
-          </button>
-        </div>
-      </header>
+      <SiteHeader homePage />
 
       <main>
         <section className="hero section-wrap" id="home">
@@ -479,32 +403,56 @@ export default function Home() {
               {projects.map((project) => (
                 <article className="project-card" key={project.number}>
                   <div className={`project-art art-${project.color}`}>
+                    {project.image ? (
+                      <Image
+                        src={project.image}
+                        alt={`${project.title} project preview`}
+                        fill
+                        unoptimized={project.imageUnoptimized}
+                        sizes="(max-width: 760px) 100vw, 50vw"
+                        className={`project-preview-image project-preview-image--${project.imageFit}`}
+                        style={{ objectPosition: project.imagePosition }}
+                      />
+                    ) : (
+                      <>
+                        <div className="art-window">
+                          <div className="window-top"><i /><i /><i /><span>{project.title.toLowerCase().replaceAll(" ", "-")}.app</span></div>
+                          <div className="window-content">
+                            <div className="window-sidebar"><b /><i /><i /><i /></div>
+                            <div className="window-main">
+                              <span className="window-line line-short" />
+                              <span className="window-line line-long" />
+                              <div className="window-charts"><span /><span /><span /></div>
+                              <div className="window-bottom"><i /><i /><i /></div>
+                            </div>
+                          </div>
+                        </div>
+                        <span className="art-spark">✳</span>
+                      </>
+                    )}
                     <span className="project-number">
                       {project.number} / {String(projects.length).padStart(2, "0")}
                     </span>
-                    <div className="art-window">
-                      <div className="window-top"><i /><i /><i /><span>{project.title.toLowerCase().replaceAll(" ", "-")}.app</span></div>
-                      <div className="window-content">
-                        <div className="window-sidebar"><b /><i /><i /><i /></div>
-                        <div className="window-main">
-                          <span className="window-line line-short" />
-                          <span className="window-line line-long" />
-                          <div className="window-charts"><span /><span /><span /></div>
-                          <div className="window-bottom"><i /><i /><i /></div>
-                        </div>
-                      </div>
-                    </div>
-                    <span className="art-spark">✳</span>
                   </div>
                   <div className="project-content">
                     <p className="project-category">{project.category}</p>
                     <div className="project-title-row">
                       <h3>
-                        <a href={project.link} target="_blank" rel="noreferrer">{project.title}</a>
+                        {project.link.startsWith("/") ? (
+                          <Link href={project.link}>{project.title}</Link>
+                        ) : (
+                          <a href={project.link} target="_blank" rel="noreferrer">{project.title}</a>
+                        )}
                       </h3>
-                      <a className="project-arrow" href={project.link} target="_blank" rel="noreferrer" aria-label={`View ${project.title}`}>
-                        <ArrowIcon diagonal />
-                      </a>
+                      {project.link.startsWith("/") ? (
+                        <Link className="project-arrow" href={project.link} aria-label={`View ${project.title}`}>
+                          <ArrowIcon diagonal />
+                        </Link>
+                      ) : (
+                        <a className="project-arrow" href={project.link} target="_blank" rel="noreferrer" aria-label={`View ${project.title}`}>
+                          <ArrowIcon diagonal />
+                        </a>
+                      )}
                     </div>
                     <p className="project-description">{project.description}</p>
                     <div className="tag-list">
